@@ -39,3 +39,32 @@ def bearing(a: Coord, b: Coord) -> float:
     y = math.sin(lon2 - lon1) * math.cos(lat2)
     x = math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(lon2 - lon1)
     return math.atan2(y, x)
+
+
+def simplify(coords: list[Coord], tolerance_deg: float = 0.002) -> list[Coord]:
+    """Iterative Douglas-Peucker on lon/lat (planar approximation, fine for display geometry)."""
+    n = len(coords)
+    if n < 3:
+        return list(coords)
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        lo, hi = stack.pop()
+        (x1, y1), (x2, y2) = coords[lo], coords[hi]
+        dx, dy = x2 - x1, y2 - y1
+        norm = (dx * dx + dy * dy) ** 0.5
+        far, far_d = -1, tolerance_deg
+        for i in range(lo + 1, hi):
+            x, y = coords[i]
+            d = (
+                ((x - x1) ** 2 + (y - y1) ** 2) ** 0.5
+                if norm == 0
+                else abs(dy * (x - x1) - dx * (y - y1)) / norm
+            )
+            if d > far_d:
+                far, far_d = i, d
+        if far != -1:
+            keep[far] = True
+            stack += [(lo, far), (far, hi)]
+    return [c for c, k in zip(coords, keep) if k]
