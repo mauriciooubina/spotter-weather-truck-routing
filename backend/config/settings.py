@@ -1,6 +1,7 @@
 """Django settings. Stateless API: no database, locmem cache for upstream responses."""
 
 import os
+import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -11,11 +12,11 @@ def env_list(name: str, default: str) -> list[str]:
 
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+# The API is stateless (no sessions, auth or signed cookies), so when no key is configured
+# a random per-process key is safe: nothing signed needs to survive a restart.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
-    "dev-only-insecure-key" if DEBUG else None
+    "dev-only-insecure-key" if DEBUG else secrets.token_urlsafe(50)
 )
-if SECRET_KEY is None:
-    raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not 1")
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
