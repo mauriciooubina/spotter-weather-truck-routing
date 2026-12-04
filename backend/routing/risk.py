@@ -93,3 +93,18 @@ def checkpoint_risk(wind_mph: float, rain_in_hr: float, snow_in_hr: float, load_
     if detail.startswith("Wind") and level >= Risk.SEVERE and WIND_HIGH <= wind_mph < WIND_NO_TRAVEL:
         detail += f" with a {load_lbs:,.0f} lb load"
     return RiskResult(level, f"{detail}: {level.label}")
+
+
+def hazard_score(wind_mph: float, rain_in_hr: float, snow_in_hr: float, load_lbs: float) -> float:
+    """Continuous 0-1 severity for the heatmap: share of the No Travel threshold.
+
+    max(wind/55, rain/1.0, snow/3.0) clamped to [0, 1]; the load rules lift the wind
+    share to at least 0.8 (Severe) or 1.0 (No Travel) so heavy loads read hotter.
+    """
+    score = max(wind_mph / WIND_NO_TRAVEL, rain_in_hr / RAIN_BANDS[3], snow_in_hr / SNOW_BANDS[3])
+    wind_level = classify_wind(wind_mph, load_lbs)
+    if wind_level == Risk.NO_TRAVEL:
+        score = 1.0
+    elif wind_level == Risk.SEVERE:
+        score = max(score, 0.8)
+    return round(min(max(score, 0.0), 1.0), 2)

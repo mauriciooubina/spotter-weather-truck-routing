@@ -47,6 +47,8 @@ export interface HeatmapPoint {
   lat: number
   lon: number
   levels: number[]
+  /** Continuous 0-1 severity per hour (share of the No Travel threshold). */
+  scores: number[]
 }
 
 export interface HeatmapResponse {

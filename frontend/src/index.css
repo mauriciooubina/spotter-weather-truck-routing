@@ -51,7 +51,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .levels { display: flex; flex-wrap: wrap; gap: 2px 10px; list-style: none; margin: 0; padding: 0; font-size: 0.78rem; }
 .levels li { display: flex; align-items: center; gap: 4px; }
 .levels li.zero { opacity: 0.4; }
-.levels i, .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.levels i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .avg { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 .why { margin: 8px 0 0; font-size: 0.82rem; background: #f0f7ff; padding: 8px; border-radius: 8px; }
 
@@ -60,8 +60,10 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .toggle { font-size: 0.8rem; }
 .heat-control input[type='range'] { width: 100%; margin: 8px 0 2px; }
 .heat-label { color: var(--muted); min-height: 1.2em; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 0.74rem; }
-.legend span { display: flex; align-items: center; gap: 4px; }
+.legend { margin-top: 6px; font-size: 0.74rem; }
+.gradient { height: 8px; border-radius: 4px; }
+.gradient-labels { display: flex; justify-content: space-between; margin-top: 2px; }
+.legend-note { margin: 2px 0 0; color: var(--muted); font-size: 0.7rem; }
 .popup { font-size: 0.82rem; line-height: 1.4; color: var(--ink); }
 
 @media (max-width: 800px) {

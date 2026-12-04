@@ -1,5 +1,5 @@
 import { forecastLabel } from '../lib/format'
-import { HEATMAP_LEGEND, HEATMAP_MAX_HOUR } from '../lib/heatmap'
+import { HEATMAP_MAX_HOUR, LEGEND_GRADIENT } from '../lib/heatmap'
 
 interface Props {
   start: string | null
@@ -34,12 +34,9 @@ export function HeatmapControl({ start, hour, loading, error, visible, onHour, o
         {error ? <span className="error">{error}</span> : loading ? 'Loading forecast...' : start ? forecastLabel(start, hour) : 'Plan a trip to see the forecast'}
       </div>
       <div className="legend">
-        {HEATMAP_LEGEND.map((l) => (
-          <span key={l.label}>
-            <i style={{ background: l.color }} />
-            {l.label}
-          </span>
-        ))}
+        <div className="gradient" style={{ background: LEGEND_GRADIENT }} />
+        <div className="gradient-labels"><span>Calm</span><span>No Travel</span></div>
+        <p className="legend-note">Share of the No Travel threshold (wind 55 mph · rain 1 in/hr · snow 3 in/hr)</p>
       </div>
     </div>
   )

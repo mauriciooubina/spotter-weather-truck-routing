@@ -13,7 +13,7 @@ from .errors import NoRouteError
 from .geo import Coord, simplify
 from .heatmap import build_grid
 from .recommend import recommend
-from .risk import checkpoint_risk, classify_rain, classify_snow, classify_wind
+from .risk import checkpoint_risk, classify_rain, classify_snow, classify_wind, hazard_score
 from .sampling import sample_checkpoints, summarize_route
 
 MAX_ROUTES = 3
@@ -131,6 +131,8 @@ def heatmap(route_lines: list[list[Coord]], load_lbs: float, now: datetime | Non
             for w, r, s in zip(fc.wind, fc.rain, fc.snow)
         ][:HEATMAP_HOURS]
         levels += [levels[-1]] * (HEATMAP_HOURS - len(levels))
-        points.append({"lat": round(lat, 3), "lon": round(lon, 3), "levels": levels})
+        scores = [hazard_score(w, r, s, load_lbs) for w, r, s in zip(fc.wind, fc.rain, fc.snow)][:HEATMAP_HOURS]
+        scores += [scores[-1]] * (HEATMAP_HOURS - len(scores))
+        points.append({"lat": round(lat, 3), "lon": round(lon, 3), "levels": levels, "scores": scores})
     start = forecasts[0].start if forecasts else (now or datetime.now(timezone.utc)).replace(minute=0, second=0, microsecond=0)
     return {"start": _iso(start), "hours": HEATMAP_HOURS, "points": points}

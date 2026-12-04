@@ -120,7 +120,8 @@ def test_heatmap_returns_49_hours_per_point(fake_upstreams):
     assert resp.status_code == 200
     data = resp.json()
     assert data["hours"] == 49 and data["points"]
-    assert all(len(p["levels"]) == 49 for p in data["points"])
+    assert all(len(p["levels"]) == 49 and len(p["scores"]) == 49 for p in data["points"])
+    assert data["points"][0]["scores"][0] == pytest.approx(5 / 55, abs=0.005)
 
 
 def test_heatmap_levels_follow_load(fake_upstreams):

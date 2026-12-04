@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatDuration, formatMiles, forecastLabel, toLocalInputValue } from './format'
-import { heatmapToGeoJSON, weightExpression } from './heatmap'
+import { heatmapToGeoJSON, WEIGHT_FLOOR, weightExpression } from './heatmap'
 import { riskFromLevel } from './risk'
 import { validateForm } from './validate'
 
@@ -31,14 +31,19 @@ describe('validateForm', () => {
 
 describe('heatmap helpers', () => {
   it('maps points to features with per-hour properties', () => {
-    const fc = heatmapToGeoJSON({ start: 'x', hours: 3, points: [{ lat: 40, lon: -90, levels: [0, 2, 4] }] })
+    const fc = heatmapToGeoJSON({ start: 'x', hours: 3, points: [{ lat: 40, lon: -90, levels: [0, 2, 4], scores: [0, 0.5, 1] }] })
     expect(fc.features[0].geometry.coordinates).toEqual([-90, 40])
-    expect(fc.features[0].properties).toEqual({ l0: 0, l1: 2, l2: 4 })
+    expect(fc.features[0].properties).toEqual({ s0: 0, s1: 0.5, s2: 1 })
+  })
+  it('weight keeps a visible floor for calm weather', () => {
+    const expr = JSON.stringify(weightExpression(5))
+    expect(expr).toContain(`0,${WEIGHT_FLOOR},1,1`)
+    expect(WEIGHT_FLOOR).toBeGreaterThan(0)
   })
   it('weight expression reads the property for the hour and clamps', () => {
-    expect(JSON.stringify(weightExpression(12))).toContain('"l12"')
-    expect(JSON.stringify(weightExpression(99))).toContain('"l48"')
-    expect(JSON.stringify(weightExpression(-3))).toContain('"l0"')
+    expect(JSON.stringify(weightExpression(12))).toContain('"s12"')
+    expect(JSON.stringify(weightExpression(99))).toContain('"s48"')
+    expect(JSON.stringify(weightExpression(-3))).toContain('"s0"')
   })
 })
 

@@ -62,8 +62,10 @@ export function MapView({ plan, selected, heatmap, hour, showHeatmap }: Props) {
         source: 'heat',
         paint: {
           'heatmap-weight': weightExpression(0) as never,
-          'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 9, 1.6],
-          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 3, 8, 6, 40, 9, 200],
+          'heatmap-intensity': 0.3,
+          // Radius doubles per zoom level, like the map itself, so each point always overlaps the
+          // same number of neighbours: color depends on weather weight, not on zoom or grid density.
+          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 3, 12, 10, 1536],
           'heatmap-color': HEATMAP_COLOR_RAMP as never,
           'heatmap-opacity': 0.85,
         },

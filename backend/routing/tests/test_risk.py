@@ -1,6 +1,6 @@
 import pytest
 
-from routing.risk import Risk, checkpoint_risk, classify_rain, classify_snow, classify_wind
+from routing.risk import Risk, checkpoint_risk, classify_rain, classify_snow, classify_wind, hazard_score
 
 L, M, H, S, N = Risk.LOW, Risk.MODERATE, Risk.HIGH, Risk.SEVERE, Risk.NO_TRAVEL
 
@@ -82,3 +82,21 @@ def test_checkpoint_low_has_reason():
 def test_checkpoint_tie_keeps_wind_first():
     result = checkpoint_risk(wind_mph=26, rain_in_hr=0.1, snow_in_hr=0.5, load_lbs=1)
     assert result.level == M and result.reason.startswith("Wind")
+
+
+@pytest.mark.parametrize(
+    "wind,rain,snow,load,expected",
+    [
+        (0, 0, 0, 10_000, 0.0),
+        (27.5, 0, 0, 10_000, 0.5),
+        (10, 0.5, 0, 10_000, 0.5),
+        (10, 0, 1.5, 10_000, 0.5),
+        (10, 2.0, 0, 10_000, 1.0),   # clamped
+        (40, 0, 0, 20_000, 0.73),
+        (40, 0, 0, 45_000, 0.8),     # Severe by load
+        (50, 0, 0, 35_000, 1.0),     # No Travel by load
+        (20, 0.1, 0.3, 10_000, 0.36),
+    ],
+)
+def test_hazard_score(wind, rain, snow, load, expected):
+    assert hazard_score(wind, rain, snow, load) == expected
