@@ -1,5 +1,7 @@
 # Weather-Aware Truck Routing
 
+**Live demo:** https://spotter-weather-truck-routing-delta.vercel.app
+
 Pick an origin, a destination, a departure time and a cargo weight. The app finds up to three routes, samples checkpoints every 10, 25 or 50 miles, forecasts the weather **at the time the truck will actually be there**, scores each checkpoint (Low to No Travel), and recommends the safest route. A GPU heatmap with a 0-48 h slider shows how the weather evolves along the corridor.
 
 - **Backend:** Django 5.2 + Django REST Framework (Python 3.13), no database.
