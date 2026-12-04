@@ -94,18 +94,12 @@ Recommendation: fewest No Travel miles, then fewest Severe miles, then fewest Hi
 
 ## Deploy
 
-The configuration is included; accounts and logins are yours.
+**Vercel (single project, recommended).** The root `vercel.json` declares two services on one domain: the Django API (`backend/`, public at `/api/*`) and the Vite frontend (`frontend/`, everything else). Because both share the domain, the frontend calls relative `/api/...` URLs and no CORS setup is needed.
+1. Import the repo in Vercel with Root Directory `./`; the services are read from `vercel.json`.
+2. Deploy. On Vercel `ALLOWED_HOSTS` defaults to `.vercel.app`; `DJANGO_SECRET_KEY` is optional because the API is stateless.
 
-**Backend on Render** (`render.yaml`, Blueprint):
-1. New > Blueprint, pick this repo. It creates the `truck-routing-api` web service (gunicorn, free plan).
-2. When prompted, set `CORS_ALLOWED_ORIGINS` to your frontend URL (for example `https://your-app.vercel.app`, no trailing slash). `DJANGO_SECRET_KEY` is generated; `ALLOWED_HOSTS` defaults to `.onrender.com`.
-3. Check `https://<service>.onrender.com/api/geocode?q=Chicago`. The free plan sleeps when idle, so the first request can take ~30 s.
+A cold `/api/plan` takes a few seconds because of the upstream routing and weather calls.
 
-**Frontend on Vercel** (`frontend/vercel.json`):
-1. Import the repo, set **Root Directory** to `frontend`.
-2. Add the environment variable `VITE_API_URL=https://<service>.onrender.com` (no trailing slash) and deploy.
-3. Update `CORS_ALLOWED_ORIGINS` on Render with the final Vercel URL if it changed.
-
-**Backend on Vercel instead (optional, untested):** `backend/vercel.json` and `backend/api/index.py` expose the Django WSGI app as a Python function. Import the repo with Root Directory `backend` and set `DJANGO_SECRET_KEY`, `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS`. A cold `/api/plan` takes several seconds because of the upstream calls, so mind the function timeout of your plan.
+**Alternative: backend on Render** (`render.yaml`, Blueprint). Create the `truck-routing-api` web service, set `CORS_ALLOWED_ORIGINS` to the frontend URL, and build the frontend with `VITE_API_URL=https://<service>.onrender.com`.
 
 Environment variables are listed in `.env.example`.

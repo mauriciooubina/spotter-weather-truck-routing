@@ -18,7 +18,8 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
     "dev-only-insecure-key" if DEBUG else secrets.token_urlsafe(50)
 )
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+# On Vercel (VERCEL=1 at runtime) the API shares the frontend's *.vercel.app domain.
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", ".vercel.app" if os.environ.get("VERCEL") else "localhost,127.0.0.1")
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 
 INSTALLED_APPS = [
