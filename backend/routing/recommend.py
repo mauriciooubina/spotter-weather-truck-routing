@@ -36,12 +36,12 @@ def recommend(routes: list[dict]) -> tuple[int, str]:
     others = [k for i, k in enumerate(keys) if i != best]
     idx = _decisive_criterion(keys[best], others)
     value = keys[best][idx]
-    rivals = ", ".join(f"{o[idx]:.0f} mi" if idx < 3 else (f"{o[idx]:.2f}" if idx == 3 else f"{o[idx]:.1f} h") for o in others)
+    rivals = ", ".join(f"{o[idx]:.0f} mi" if idx < 3 else (f"{o[idx]:.3f}" if idx == 3 else f"{o[idx]:.1f} h") for o in others)
     if idx < 3:
         what = f"no {CRITERIA[idx]}" if value == 0 else f"the fewest {CRITERIA[idx]} ({value:.0f} mi)"
         reason = f"{what}, versus {rivals} on the alternatives"
     elif idx == 3:
-        reason = f"the lowest average risk ({value:.2f}, versus {rivals})"
+        reason = f"the lowest average risk ({value:.3f}, versus {rivals})"
     else:
         reason = f"the risk profile ties, so the shortest trip wins ({value:.1f} h, versus {rivals})"
     return best, f"Route {best + 1} is recommended: {reason}."

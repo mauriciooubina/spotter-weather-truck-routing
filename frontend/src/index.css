@@ -16,7 +16,7 @@ body { background: var(--bg); }
 .panel h1 { font-size: 1.25rem; margin: 0 0 4px; }
 .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
 .map-wrap { position: relative; min-height: 0; }
-.map { position: absolute; inset: 0; }
+.map-wrap .map { position: absolute; inset: 0; }
 
 .field { position: relative; margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
 .field label, .field legend { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
